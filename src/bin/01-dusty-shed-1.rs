@@ -3,8 +3,8 @@ use std::{collections::HashMap, fs};
 use itertools::Itertools;
 
 fn run() -> Result<i32, String> {
-    let ids = parse_input("01.txt")?;
-    let grouped_ids = group_ids(ids);
+    let ids: Vec<i32> = parse_input("01.txt")?;
+    let grouped_ids: HashMap<i32, i32> = group_ids(ids);
     let result: i32 = multiply_the_three_most_common_ids(grouped_ids);
     return Ok(result);
 }
