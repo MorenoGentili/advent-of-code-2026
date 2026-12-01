@@ -1,4 +1,4 @@
-use std::{collections::HashMap, fs};
+use std::{collections::HashMap, fs, ops::Sub, time::{SystemTime, UNIX_EPOCH}};
 
 use itertools::Itertools;
 
@@ -37,8 +37,11 @@ fn parse_input(filename: &str) -> Result<Vec<i32>, String> {
 }
 
 fn main() {
+    let start = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
     match run() {
         Ok(result) => println!("{}", result),
         Err(err) => panic!("{}", err),
     }
+    let end = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+    println!("It took {}ms", end.sub(start).as_millis());
 }
