@@ -1,4 +1,4 @@
-# advent-of-code-2025
+# Advent of Code 2026
 
 Rust sources are in the [src/bin](src/bin) directory.
 
