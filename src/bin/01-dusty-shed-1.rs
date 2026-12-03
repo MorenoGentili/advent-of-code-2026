@@ -1,9 +1,7 @@
 use std::{collections::HashMap, fs, ops::Sub, time::{SystemTime, UNIX_EPOCH}};
-
 use itertools::Itertools;
 
-fn run() -> Result<i32, String> {
-    let ids: Vec<i32> = parse_input("01.txt")?;
+fn run(ids: Vec<i32>) -> Result<i32, String> {
     let grouped_ids: HashMap<i32, i32> = group_ids(ids);
     let result: i32 = multiply_the_three_most_common_ids(grouped_ids);
     return Ok(result);
@@ -37,8 +35,9 @@ fn parse_input(filename: &str) -> Result<Vec<i32>, String> {
 }
 
 fn main() {
+    let ids: Vec<i32> = parse_input("01.txt").unwrap();
     let start = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
-    match run() {
+    match run(ids) {
         Ok(result) => println!("{}", result),
         Err(err) => panic!("{}", err),
     }
