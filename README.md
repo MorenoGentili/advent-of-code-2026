@@ -1,13 +1,13 @@
 # Advent of Code 2026
 
-Rust sources are in the [src/bin](src/bin) directory.
-
 From the main directory of this project, run each solution like this:
 ```
 cargo run --bin 01-dusty-shed-1
 ```
 
 ## Solutions
+
+Rust sources are in the [src/bin](src/bin) directory.
 
 | Day                       | Part 1 | Part 2 |
 |---------------------------|--------|--------|
