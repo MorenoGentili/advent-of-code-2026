@@ -16,3 +16,5 @@ Rust sources are in the [src/bin](src/bin) directory.
 | 03. Foggy forest          | [Part 1](./src/bin/03-foggy-forest-1.rs) | [Part 2](./src/bin/03-foggy-forest-2.rs) |
 | 04. Perilous pier         | [Part 1](./src/bin/04-perilous-pier-1.rs) | [Part 2](./src/bin/04-perilous-pier-2.rs) |
 | 05. Rhythmic factory      | [Part 1](./src/bin/05-rhythmic-factory-1.rs) | [Part 2](./src/bin/05-rhythmic-factory-2.rs) |
+| 06. Obscured airfield     | [Part 1](./src/bin/06-obscured-airfield-1.rs) | [Part 2](./src/bin/06-obscured-airfield-2.rs) |
+| 07. Lava flows            | [Part 1](./src/bin/07-lava-flows-1.rs) | [Part 2](./src/bin/07-lava-flows-2.rs) |
