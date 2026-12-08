@@ -1,9 +1,8 @@
-use std::{collections::{HashMap, HashSet, VecDeque}, fs, hash::Hash, ops::Sub, time::{SystemTime, UNIX_EPOCH}};
+use std::{collections::{HashMap, VecDeque}, fs, hash::Hash, ops::Sub, time::{SystemTime, UNIX_EPOCH}};
 
 fn run(connections: Vec<Connection>) -> Result<usize, String> {
     let corners: Vec<usize> = get_corners(&connections);
     let per_node_connections: HashMap<usize, Vec<usize>> = get_next_nodes(&connections);
-    let light_in_the_middle  = 0;
     let mut all_distances: HashMap<usize, Vec<usize>> = HashMap::new();
     for corner in corners {
         let mut queue: VecDeque<(usize, usize)> = VecDeque::new();
