@@ -1,8 +1,8 @@
 use std::{ fs, ops::Sub, path::PathBuf, time::{SystemTime, UNIX_EPOCH} };
 
 fn run(input: Input) -> Result<String, String> {
-    let wordpass: Vec<char> = String::from(input.seed).chars().collect();
-    let seed_length = wordpass.len() as u64;
+    let seed: Vec<char> = String::from(input.seed).chars().collect();
+    let seed_length = seed.len() as u64;
     let mut password: Vec<char> = vec![];
     for i in 0..input.length {
         let mut offset = input.start + i as u64;
@@ -10,7 +10,7 @@ fn run(input: Input) -> Result<String, String> {
             offset = find_where_character_came_from(offset, seed_length);
         }
 
-        password.push(wordpass[offset as usize]);
+        password.push(seed[offset as usize]);
     }
     
     // let password: String = wordpass[input.start-1..input.start-1+input.length].iter().collect::<String>();
