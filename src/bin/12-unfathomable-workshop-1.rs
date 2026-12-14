@@ -4,31 +4,83 @@ use std::{ collections::{HashMap, HashSet, VecDeque}, fs, ops::Sub, path::PathBu
 fn run(rooms: Vec<Room>) -> Result<usize, String> {
     let mut solutions: HashMap<char, Vec<Solution>> = HashMap::new();
     for room in &rooms {
-        let room_solutions = get_room_solutions(&room.mundane);
+        let room_solutions = get_mundane_room_solutions(&room.mundane);
         solutions.insert(room.name, room_solutions);
     }
 
-    let starting_room = rooms.iter().filter(|r| r.name == 'T').next().unwrap();
-    let steps = walk(starting_room, solutions);
+    let directions: Vec<(Direction, Direction)> = vec![
+        (Direction::North, Direction::West),
+        (Direction::North, Direction::South),
+        (Direction::North, Direction::East),
+        (Direction::West, Direction::East),
+        (Direction::West, Direction::South),
+        (Direction::East, Direction::South),
+    ];
 
-    Ok(steps)
+    for _ in 1..9 {
+        let mut other_solutions: HashMap<char, Vec<Solution>> = HashMap::new();
+        for room in &rooms {
+            let mut room_solutions: Vec<Solution> = vec![];
+            for direction in &directions {
+                if let Some(room_steps) = walk2(&room, &solutions, direction.0, direction.1) {
+                    room_solutions.push(Solution { from: direction.0, to: direction.1, steps: room_steps });
+                }
+            }
+
+            other_solutions.insert(room.name, room_solutions);
+        }
+
+        solutions = other_solutions;
+    }
+
+    let starting_room = rooms.iter().filter(|r| r.name == 'T').next().unwrap();
+    if let Some(steps) = walk2(starting_room, &solutions, Direction::West, Direction::East) {
+        Ok(steps - 1)
+    } else {
+        Ok(0)
+    }
 }
 
-fn walk(room: &Room, solutions: HashMap<char, Vec<Solution>>) -> usize {
+fn walk2(room: &Room, solutions: &HashMap<char, Vec<Solution>>, from: Direction, to: Direction) -> Option<usize> {
     let mut steps: usize = usize::MAX;
     let width = room.recursive[0].len();
     let height = room.recursive.len();
     let mut queue: VecDeque<Movement> = VecDeque::new();
     let mut visited_points: HashMap<(Point, Direction), usize> = HashMap::new();
 
-    for y in 0..height {
-        queue.push_back(Movement { point: Point { x: 0, y }, steps: 0, from: Direction::West });
+    match from {
+        Direction::North => {
+            for x in 0..width {
+                queue.push_back(Movement { point: Point { x, y: 0 }, steps: 0, from: Direction::North });
+            }
+        },
+        Direction::East => {
+            for y in 0..height {
+                queue.push_back(Movement { point: Point { x: width - 1, y }, steps: 0, from: Direction::East });
+            }
+        },
+        Direction::South => {
+            for x in 0..width {
+                queue.push_back(Movement { point: Point { x, y: height - 1 }, steps: 0, from: Direction::South });
+            }
+        },
+        Direction::West => {
+            for y in 0..height {
+                queue.push_back(Movement { point: Point { x: 0, y }, steps: 0, from: Direction::West });
+            }
+        }
     }
 
     while queue.len() > 0 {
         let current_movement = queue.pop_front().unwrap();
         let cell = room.recursive[current_movement.point.y][current_movement.point.x];
-        let current_solutions: Vec<&Solution> = solutions.get(&cell).unwrap().iter().filter(|f| f.from == current_movement.from || f.to == current_movement.from && (current_movement.point.x > 0 || f.to == Direction::East || f.from == Direction::East)).collect();
+        let mut current_solutions: Vec<&Solution> = vec![];
+        
+        for sol in solutions.get(&cell).unwrap().iter() {
+            if sol.from == current_movement.from || sol.to == current_movement.from {
+                current_solutions.push(sol);
+            }  
+        }
 
         if current_solutions.len() == 0 {
             continue;
@@ -50,27 +102,33 @@ fn walk(room: &Room, solutions: HashMap<char, Vec<Solution>>) -> usize {
             } else {
                 solution.from
             };
-
+            
             match destination {
                 Direction::East => {
-                    if current_movement.point.x == width - 1 {
+                    if to == Direction::East && current_movement.point.x == width - 1 {
                         steps = steps.min(current_movement.steps + solution.steps);
-                    } else {
+                    } else if current_movement.point.x < width - 1 {
                         queue.push_back(Movement { point: Point { x: current_movement.point.x + 1, y: current_movement.point.y }, steps: current_movement.steps + solution.steps, from: Direction::West });
                     }
                 },
                 Direction::North => {
-                    if current_movement.point.y > 0 {
+                    if to == Direction::North && current_movement.point.y == 0 {
+                        steps = steps.min(current_movement.steps + solution.steps);
+                    } else if current_movement.point.y > 0 {
                         queue.push_back(Movement { point: Point { x: current_movement.point.x, y: current_movement.point.y - 1 }, steps: current_movement.steps + solution.steps, from: Direction::South });
                     }
                 },
                 Direction::South => {
-                    if current_movement.point.y < height - 1 {
+                    if to == Direction::South && current_movement.point.y == height - 1 {
+                        steps = steps.min(current_movement.steps + solution.steps);
+                    } else if current_movement.point.y < height - 1 {
                         queue.push_back(Movement { point: Point { x: current_movement.point.x, y: current_movement.point.y + 1 }, steps: current_movement.steps + solution.steps, from: Direction::North });
                     }
                 },
                 Direction::West => {
-                    if current_movement.point.x > 0 {
+                    if to == Direction::West && current_movement.point.x == 0 {
+                        steps = steps.min(current_movement.steps + solution.steps);
+                    } else if current_movement.point.x > 0 {
                         queue.push_back(Movement { point: Point { x: current_movement.point.x - 1, y: current_movement.point.y }, steps: current_movement.steps + solution.steps, from: Direction::East });
                     }
                 }
@@ -78,10 +136,14 @@ fn walk(room: &Room, solutions: HashMap<char, Vec<Solution>>) -> usize {
         }
     }
 
-    steps - 1
+    if steps == usize::MAX {
+        None
+    } else {
+        Some(steps)
+    }
 }
 
-fn get_room_solutions(mundane: &Vec<Vec<Cell>>) -> Vec<Solution> {
+fn get_mundane_room_solutions(mundane: &Vec<Vec<Cell>>) -> Vec<Solution> {
     let width = mundane[0].len();
     let height = mundane.len();
 
@@ -101,7 +163,7 @@ fn get_room_solutions(mundane: &Vec<Vec<Cell>>) -> Vec<Solution> {
     ];
 
     for (from, from_point, to, to_point) in movements {
-        if let Some(solution) = get_room_solution(mundane, width, height, from, from_point, to, to_point) {
+        if let Some(solution) = get_mundane_room_solution(mundane, width, height, from, from_point, to, to_point) {
             solutions.push(solution);
         }
     }
@@ -109,7 +171,7 @@ fn get_room_solutions(mundane: &Vec<Vec<Cell>>) -> Vec<Solution> {
     solutions
 }
 
-fn get_room_solution(mundane: &Vec<Vec<Cell>>, width: usize, height: usize, from: Direction, from_point: &Point, to: Direction, to_point: &Point) -> Option<Solution> {
+fn get_mundane_room_solution(mundane: &Vec<Vec<Cell>>, width: usize, height: usize, from: Direction, from_point: &Point, to: Direction, to_point: &Point) -> Option<Solution> {
     let directions: Vec<(i32, i32)> = vec![ (-1, 0), (1, 0), (0, 1), (0, -1) ];
     let mut queue: VecDeque<Position> = VecDeque::new();
     let mut visited_points: HashSet<Point> = HashSet::new();

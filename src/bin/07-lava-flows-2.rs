@@ -57,15 +57,6 @@ fn get_parameters(parameters: &mut HashMap<usize, (Real, Real)>, name: usize) ->
     (p.0.clone(), p.1.clone())
 }
 
-fn get_instruction_name(instruction: &Instruction) -> usize {
-    let name: usize = match *instruction {
-        Instruction::IsFrom(is_from) => is_from.name,
-        Instruction::IsBetween(is_between) => is_between.name,
-        Instruction::IsAt(is_at) => is_at.name
-    };
-    name
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct Point {
     x: i32,
