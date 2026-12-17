@@ -22,7 +22,7 @@ fn run(rooms: Vec<Room>) -> Result<usize, String> {
         for room in &rooms {
             let mut room_solutions: Vec<Solution> = vec![];
             for direction in &directions {
-                if let Some(room_steps) = walk2(&room, &solutions, direction.0, direction.1) {
+                if let Some(room_steps) = walk(&room, &solutions, direction.0, direction.1) {
                     room_solutions.push(Solution { from: direction.0, to: direction.1, steps: room_steps });
                 }
             }
@@ -41,7 +41,7 @@ fn run(rooms: Vec<Room>) -> Result<usize, String> {
     }
 }
 
-fn walk2(room: &Room, solutions: &HashMap<char, Vec<Solution>>, from: Direction, to: Direction) -> Option<usize> {
+fn walk(room: &Room, solutions: &HashMap<char, Vec<Solution>>, from: Direction, to: Direction) -> Option<usize> {
     let mut steps: usize = usize::MAX;
     let width = room.recursive[0].len();
     let height = room.recursive.len();
