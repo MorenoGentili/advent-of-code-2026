@@ -17,7 +17,7 @@ fn run(rooms: Vec<Room>) -> Result<usize, String> {
         (Direction::East, Direction::South),
     ];
 
-    for _ in 1..9 {
+    for _ in 1..=8 {
         let mut other_solutions: HashMap<char, Vec<Solution>> = HashMap::new();
         for room in &rooms {
             let mut room_solutions: Vec<Solution> = vec![];
